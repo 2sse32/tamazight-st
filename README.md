@@ -21,7 +21,7 @@ avec **augmentation de données audio**, et une **application Web Flask**.
 **Modèle retenu** (règle fixée avant les expériences : chrF N2 sur le test Tutlait) : **Whisper Small — Réaffiné + augmentation** — chrf_n2 le plus élevé sur le test Tutlait.
 <!-- RESULTS:END -->
 
-Le rapport scientifique complet (PDF) est dans [`reports/pdf/`](reports/pdf/) ; sources LaTeX dans [`reports/latex/`](reports/latex/).
+Le rapport scientifique n'est pas publié dans ce dépôt.
 
 ## Contenu du dépôt
 
@@ -34,7 +34,6 @@ Le rapport scientifique complet (PDF) est dans [`reports/pdf/`](reports/pdf/) ; 
 | `app/` | Application Flask (traduction, comparaison de modèles, API JSON) |
 | `tests/` | Tests unitaires (pytest) |
 | `results/` | Métriques (JSON), tableaux (CSV), figures (PNG) — les prédictions détaillées ne sont pas publiées |
-| `reports/` | Rapport LaTeX (chiffres injectés automatiquement depuis `results/`) et PDF |
 | `JOURNAL.md` | Journal des décisions (dont la règle de sélection fixée avant les expériences) et des incidents |
 
 ## Reproduire
@@ -45,8 +44,6 @@ pip install -r requirements.txt
 python -m src.data.prepare                     # manifeste + statistiques (Tutlait est téléchargé depuis HF)
 python run_all.py                              # p1 / aug (noaug retiré le 2026-12-06), reprise automatique (GPU)
 python -m src.evaluation.compare               # comparaison, significativité, best_model.json
-python reports/latex/scripts/export_results.py # macros LaTeX
-cd reports/latex && latexmk -xelatex main.tex  # rapport
 python -m pytest -q tests                      # tests
 ASR_DEVICE=cpu python app/app.py               # application (http://localhost:5000)
 ```

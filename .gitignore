@@ -9,22 +9,12 @@ logs/
 *.bin
 # Prédictions détaillées (contiennent les références de Tutlait ; disponibles sur demande)
 results/predictions/
-# LaTeX
-reports/latex/*.aux
-reports/latex/*.log
-reports/latex/*.out
-reports/latex/*.toc
-reports/latex/*.lof
-reports/latex/*.lot
-reports/latex/*.bbl
-reports/latex/*.blg
-reports/latex/*.fls
-reports/latex/*.fdb_latexmk
-reports/latex/*.xdv
-reports/latex/build/
 # Python
 __pycache__/
 *.pyc
 .pytest_cache/
 .ipynb_checkpoints/
 .env
+
+# Rapport : non publié sur GitHub (conservé sur Drive)
+reports/
