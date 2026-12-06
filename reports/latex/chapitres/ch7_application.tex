@@ -33,7 +33,7 @@ L'application est écrite avec Flask et suit une organisation en couches (figure
 
 \section{Registre des modèles}
 
-Chaque modèle est identifié par une clé \code{<modèle>/<expérience>} (par exemple \code{whisper_small/aug}). Le registre découvre les modèles disponibles sur le disque : modèles du projet~1 (dossier indiqué dans \code{config.yaml}) et modèles réaffinés (\code{models/<modèle>/<expérience>/final}). Il les charge à la demande, puis les garde en cache. Le \textbf{modèle par défaut} est lu dans \code{results/metrics/best_model.json}, produit par la règle de sélection de la section~\ref{sec:regle} : ici \resval{best-label}. L'interface signale la licence non commerciale de MMS.
+Chaque modèle est identifié par une clé \code{<modèle>/<expérience>} (par exemple \code{whisper_small/aug}). Le registre sait charger les modèles du projet~1 (dossier indiqué dans \code{config.yaml}) et les modèles réaffinés (\code{models/<modèle>/<expérience>/final}), mais l'application ne propose que les \textbf{deux modèles réaffinés} : Whisper Small et MMS-1B réaffinés avec augmentation (constante \code{APP_EXPERIMENTS} de \code{model_registry.py}). Les modèles du projet~1, nettement moins bons (chapitre~\ref{chap:resultats}), servent seulement de référence expérimentale. Le registre charge les modèles à la demande, puis les garde en cache. Le \textbf{modèle par défaut} est lu dans \code{results/metrics/best_model.json}, produit par la règle de sélection de la section~\ref{sec:regle} : ici \resval{best-label}. L'interface signale la licence non commerciale de MMS.
 
 \section{Traitement d'une requête}
 

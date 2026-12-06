@@ -3,6 +3,7 @@
 Clé d'un modèle : "<modèle>/<expérience>", par exemple "whisper_small/aug".
   - expérience p1        : modèle du projet 1 (dossier indiqué par config.init) ;
   - expériences aug/noaug : models/<modèle>/<expérience>/final.
+L'application ne propose que les modèles réaffinés (APP_EXPERIMENTS) : décision de l'utilisateur du 2026-12-06.
 Le modèle par défaut est celui de results/metrics/best_model.json (règle de sélection pré-enregistrée).
 """
 from __future__ import annotations
@@ -13,6 +14,9 @@ from pathlib import Path
 
 from src.utils.config import EXPERIMENT_LABELS, EXPERIMENTS, MODEL_KEYS, MODEL_LABELS, get_paths, load_config
 from src.utils.repro import pick_device
+
+
+APP_EXPERIMENTS = ("aug",)  # modèles proposés dans l'application : Whisper Small et MMS réaffinés
 
 
 class ModelRegistry:
@@ -36,7 +40,7 @@ class ModelRegistry:
         return d if (d / "config.json").exists() else None
 
     def available(self) -> list[str]:
-        keys = [f"{m}/{e}" for m in MODEL_KEYS for e in EXPERIMENTS]
+        keys = [f"{m}/{e}" for m in MODEL_KEYS for e in EXPERIMENTS if e in APP_EXPERIMENTS]
         return [k for k in keys if self.checkpoint(k)]
 
     @property
