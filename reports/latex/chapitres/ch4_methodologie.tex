@@ -1,0 +1,108 @@
+% =====================================================================
+\chapter{Méthodologie}\label{chap:methodo}
+% =====================================================================
+
+\section{Vue d'ensemble}
+
+La démarche suit quatre principes : (i) repartir des meilleurs modèles du projet~1 plutôt que des modèles pré-entraînés génériques ; (ii) n'entraîner que sur des données dont les locuteurs sont absents des tests ; (iii) mesurer l'effet de l'augmentation par une expérience d'ablation (prévue, mais non réalisée faute de temps de calcul : voir section~\ref{sec:deroulement}) ; (iv) fixer la règle de choix du meilleur modèle \emph{avant} de connaître les résultats. Cette règle et toutes les décisions de ce chapitre ont été consignées dans le fichier \code{JOURNAL.md} avant le lancement des expériences.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.5cm and 0.5cm]
+  \node[blky] (p1) {Meilleurs modèles\\du projet~1};
+  \node[blk, right=of p1, yshift=0.9cm] (e1) {\textbf{p1}\\évaluation\\telle quelle};
+  \node[blk, right=of p1] (e2) {\textbf{aug}\\réaffinage\\+ augmentation};
+  \node[blk, right=of p1, yshift=-0.9cm] (e3) [dashed] {\textbf{noaug}\\sans augm.\\(non réalisée)};
+  \node[blkg, right=1.2cm of e2] (ev) {Tests Tutlait\\et Drive};
+  \node[blkg, right=of ev] (sel) {Règle de\\sélection\\(chrF N2)};
+  \draw[arr] (p1) -- (e1); \draw[arr] (p1) -- (e2); \draw[arr] (p1) -- (e3);
+  \draw[arr] (e1) -- (ev); \draw[arr] (e2) -- (ev); \draw[arr, dashed] (e3) -- (ev); \draw[arr] (ev) -- (sel);
+\end{tikzpicture}
+\caption{Protocole expérimental.}
+\label{fig:protocole}
+\end{figure}
+
+\section{Modèles de départ}
+
+À la demande du commanditaire, les deux meilleurs modèles du projet~1 servent de point de départ :
+\begin{itemize}
+  \item \textbf{MMS-1B (adaptateur)}, retenu par la règle du projet~1 (WER le plus bas) ;
+  \item \textbf{Whisper Small}, meilleur du projet~1 en CER, BLEU et chrF.
+\end{itemize}
+Pour Whisper Small, tous les poids de l'état final du projet~1 sont chargés. Pour MMS, le modèle de base \code{facebook/mms-1b-all} est chargé, puis l'adaptateur et la tête de sortie entraînés dans le projet~1 (fichier \code{adapter.shi_ar.safetensors}) y sont injectés. Seuls l'adaptateur et la tête de MMS sont entraînés (\resval{mms-aug-trainedm}~M de paramètres sur \resval{mms-aug-paramsm}~M), contre tous les paramètres de Whisper Small (\resval{ws-aug-trainedm}~M).
+
+\section{Cible d'apprentissage}
+
+\subsection{Niveaux de normalisation}
+Le projet~1 définissait trois niveaux de normalisation du texte, cumulatifs :
+\begin{itemize}
+  \item \textbf{N0} (brut) : aucune modification ;
+  \item \textbf{N1} (technique) : normalisation Unicode NFKC, suppression du tatweel et des caractères de contrôle, ponctuation remplacée par une espace, espaces uniformisés ;
+  \item \textbf{N2} (orthographique) : N1, plus suppression des diacritiques et unification de variantes graphiques (alef hamza $\rightarrow$ alef, alef maqsura $\rightarrow$ ya, ta marbuta $\rightarrow$ ha).
+\end{itemize}
+
+\subsection{Cible T}
+Les références de Tutlait sont vocalisées de façon irrégulière : certaines portent des diacritiques (fatha, kasra, sukun, shadda\ldots), d'autres non. Apprendre à prédire des diacritiques imprévisibles n'a pas de sens. Nous définissons donc une cible d'entraînement \textbf{T} = N1 + suppression des diacritiques. Contrairement à N2, T conserve la hamza, la ta marbuta et l'alef maqsura, qui font partie de l'orthographe standard et du vocabulaire MMS du projet~1. Par exemple :
+\begin{center}
+\ar{مَرْحَبًا، بِكُمْ!} \quad$\xrightarrow{\;\text{T}\;}$\quad \ar{مرحبا بكم}
+\end{center}
+Les deux modèles apprennent la même cible T. Les \emph{références} d'évaluation, en revanche, ne sont jamais modifiées : elles sont normalisées au moment du calcul des métriques, au niveau demandé.
+
+\section{Augmentation de données}\label{sec:augm}
+
+L'augmentation est appliquée \emph{à la volée} par le collateur, uniquement aux exemples d'entraînement ; la perte de validation et toutes les évaluations sont calculées sur l'audio original. Un exemple est augmenté avec la probabilité $p=\resval{aug-p}$. On tire alors, indépendamment :
+\begin{enumerate}
+  \item une \textbf{perturbation de vitesse} de facteur $\alpha\sim\mathcal{U}[\resval{aug-speed-lo};\resval{aug-speed-hi}]$, par rééchantillonnage polyphasé, qui modifie à la fois la durée et la hauteur~\cite{ko2015audio} ;
+  \item un \textbf{décalage temporel} circulaire d'au plus \resval{aug-shift}~s ;
+  \item un \textbf{bruit additif} blanc ou rose (probabilité 1/2 chacun) à un SNR tiré dans $[\resval{aug-snr-lo};\resval{aug-snr-hi}]$~dB. Pour un signal $x$ de puissance $P_x$, le bruit $n$ de variance unité est mis à l'échelle par $\sqrt{P_x/10^{\mathrm{SNR}/10}}$ ;
+  \item un \textbf{gain} tiré dans $[-\resval{aug-gain};+\resval{aug-gain}]$~dB, suivi d'un écrêtage à $[-1;1]$.
+\end{enumerate}
+Le bruit rose (densité spectrale en $1/f$) est obtenu en filtrant un bruit blanc dans le domaine fréquentiel ; il approche mieux les bruits de fond réels que le bruit blanc. Comme l'audio est décodé à chaque passage, un même clip reçoit une augmentation différente à chaque époque. Chaque processus de chargement reçoit sa propre graine, dérivée de la graine globale, pour garantir à la fois la diversité et la reproductibilité.
+
+\resfigure{augmentation.png}{Spectrogrammes de Mel d'un même clip Drive : original et trois tirages de l'augmentation.}{fig:augm}{src/data/prepare.py}
+
+\paragraph{Suréchantillonnage des clips Drive.} Pour donner plus de poids aux variétés rares, chaque clip Drive d'entraînement est présent \resval{aug-oversample} fois par époque dans l'expérience \textbf{aug}. Combiné à l'augmentation, chaque copie est une variante acoustique différente. Dans l'expérience \textbf{noaug}, il n'y a ni augmentation ni suréchantillonnage : la différence entre les deux expériences mesure donc l'effet de la \emph{stratégie d'augmentation} dans son ensemble.
+
+\section{Expériences}
+
+Trois expériences sont définies pour chaque modèle (tableau~\ref{tab:exps}).
+
+\begin{table}[H]\centering\small
+\caption{Plan d'expériences.}
+\label{tab:exps}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+\textbf{Code} & \textbf{Modèles} & \textbf{Description} \\ \midrule
+\textbf{p1} & Whisper Small, MMS & Modèle du projet~1 évalué tel quel (référence, aucun entraînement) \\
+\textbf{aug} & Whisper Small, MMS & Réaffinage sur l'entraînement (Tutlait + Drive) avec augmentation et suréchantillonnage Drive $\times$\resval{aug-oversample} \\
+\textbf{noaug} & Whisper Small & Même réaffinage sans augmentation ni suréchantillonnage (ablation) --- \emph{prévue, non réalisée} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+L'ablation n'est faite que pour Whisper Small, faute de budget de calcul suffisant sur Colab pour la faire aussi avec MMS. Elle a finalement été abandonnée en cours de projet, sur décision du commanditaire, lorsque les coupures de session ont réduit le temps de calcul disponible ; les conséquences sont discutées à la section~\ref{sec:deroulement}.
+
+\subsection{Hyperparamètres}
+Les hyperparamètres reprennent ceux du projet~1. Whisper Small : taux d'apprentissage \resval{ws-lr}, lots de \resval{ws-batch} avec accumulation de \resval{ws-accum} gradients (lot effectif \resval{ws-effbatch}), au plus \resval{ws-maxsteps} pas, \en{gradient checkpointing}. MMS : taux d'apprentissage \resval{mms-lr}, lots de \resval{mms-batch} avec accumulation de \resval{mms-accum} (lot effectif \resval{mms-effbatch}), au plus \resval{mms-epochs} époques. Pour les deux : préchauffage linéaire de \resval{train-warmup} pas puis décroissance linéaire, précision mixte FP16~\cite{micikevicius2018mixed}, optimiseur AdamW~\cite{loshchilov2019decoupled}, évaluation et sauvegarde tous les \resval{train-evalsteps} pas, arrêt anticipé après \resval{train-patience} évaluations sans amélioration de la perte de validation. Le meilleur checkpoint (perte de validation minimale) est restauré à la fin.
+
+Les exemples sont regroupés par durée voisine pour limiter le remplissage (\en{padding}). L'ensemble de validation de Tutlait sert à l'arrêt anticipé ; il n'est jamais utilisé pour choisir le modèle final.
+
+\section{Évaluation}
+
+\subsection{Ensembles}
+Chaque expérience est évaluée sur le \textbf{test Tutlait} (\resval{data-test-n} clips) et sur le \textbf{test Drive} (\resval{data-drivetest-n} clips). Les résultats sont aussi ventilés par variété et, pour Tutlait, selon que la phrase a été vue ou non à l'entraînement.
+
+\subsection{Métriques}
+Nous rapportons le WER et le CER (jiwer), le BLEU et le chrF (sacreBLEU, tokenisation \code{intl} pour BLEU), tous calculés après normalisation \textbf{N2} des références et des hypothèses. N2 neutralise les variations graphiques sans effet sur le sens (diacritiques, formes de l'alef), qui pénaliseraient injustement les modèles entraînés sur la cible T. Les métriques N0 et N1 sont aussi conservées dans les fichiers de résultats. Nous rapportons également la longueur moyenne des hypothèses et le nombre de sorties vides, deux indicateurs du biais observé dans le projet~1.
+
+Les intervalles de confiance à 95~\% sont obtenus par bootstrap sur les énoncés (1\,000 tirages) : pour le WER et le CER à partir des comptes d'erreurs par énoncé, pour le chrF à partir des statistiques de $n$-grammes par énoncé, sommées puis converties en score sur chaque échantillon. Les comparaisons de systèmes utilisent le bootstrap apparié~\cite{koehn2004significance}.
+
+\subsection{Coût de calcul}
+Le facteur temps réel (RTF) est mesuré sur GPU pendant l'évaluation et sur CPU sur 30 clips du test, après un passage de préchauffage. La durée d'entraînement est cumulée sur les reprises après coupure de session : chaque checkpoint enregistre le temps écoulé dans un fichier \code{timing.json}. Cela corrige un défaut du projet~1, où seule la dernière session était comptée.
+
+\section{Règle de sélection du meilleur modèle}\label{sec:regle}
+
+\begin{encadre}[title=Règle fixée avant les expériences]
+Le modèle retenu est celui qui obtient le \textbf{chrF (N2) le plus élevé sur le test Tutlait}. Si l'intervalle de confiance à 95~\% du premier chevauche celui du second, ces deux candidats sont départagés par le WER (N2), puis par le RTF sur CPU.
+\end{encadre}
+
+Ce choix tire la leçon du projet~1. Le WER y avait désigné MMS, dont les sorties étaient très courtes, alors que Whisper Small produisait des traductions plus proches du sens. chrF, orienté vers le rappel, pénalise ce biais. Le test Tutlait sert à la sélection parce qu'il est plus grand et que ses locuteurs sont nombreux ; le test Drive reste une mesure de généralisation et n'intervient pas dans le choix.

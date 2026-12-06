@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Traduire — Tamazight ST{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Traduction parole → arabe</h1>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card az-card"><div class="card-body">
+      <label class="form-label fw-semibold" for="model">Modèle ASR</label>
+      <select id="model" class="form-select mb-3">
+        {% for m in models %}<option value="{{ m.key }}" {{ 'selected' if m.default }} data-license="{{ m.license_note }}">{{ m.label }}{{ ' (recommandé)' if m.default }}</option>
+        {% else %}<option value="">Aucun modèle disponible</option>{% endfor %}
+      </select>
+      <div id="licenseNote" class="form-text text-warning mb-3"></div>
+
+      <ul class="nav nav-pills mb-3" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabUpload" type="button">Téléverser</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabRecord" type="button">Enregistrer</button></li>
+      </ul>
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="tabUpload">
+          <input class="form-control" type="file" id="fileInput" accept=".wav,.mp3,.ogg,.flac,.webm,.m4a,audio/*">
+          <div class="form-text">20 Mo maximum.</div>
+        </div>
+        <div class="tab-pane fade" id="tabRecord">
+          <div class="d-flex align-items-center gap-2">
+            <button id="recBtn" class="btn btn-outline-danger" type="button"><span class="rec-dot"></span> Démarrer</button>
+            <span id="recTime" class="text-secondary font-monospace">00:00</span>
+          </div>
+          <div class="form-text">Autorisez l'accès au micro. L'enregistrement est converti en WAV 16 kHz dans le navigateur.</div>
+        </div>
+      </div>
+      <audio id="player" controls class="w-100 mt-3 d-none"></audio>
+      <button id="goBtn" class="btn btn-az w-100 mt-3" type="button" disabled>
+        <span class="spinner-border spinner-border-sm me-2 d-none" id="spin"></span>Lancer la traduction</button>
+      <div id="err" class="alert alert-danger mt-3 d-none" role="alert"></div>
+    </div></div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card az-card h-100"><div class="card-body d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h5 mb-0">Résultat</h2>
+        <div class="btn-group btn-group-sm">
+          <button id="copyBtn" class="btn btn-outline-secondary" disabled>Copier</button>
+          <button id="dlBtn" class="btn btn-outline-secondary" disabled>Télécharger TXT</button>
+        </div>
+      </div>
+      <div id="out" class="az-output flex-grow-1" dir="rtl" lang="ar" aria-live="polite"><span class="placeholder-text" dir="ltr">Le texte apparaîtra ici.</span></div>
+      <div id="meta" class="d-flex flex-wrap gap-3 small text-secondary mt-3"></div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/transcribe.js') }}"></script>{% endblock %}

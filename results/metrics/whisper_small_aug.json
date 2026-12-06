@@ -1,0 +1,158 @@
+{
+  "model": "whisper_small",
+  "label": "Whisper Small",
+  "experiment": "aug",
+  "status": "terminé",
+  "sets": {
+    "test": {
+      "wer_n0": 0.984340859431901,
+      "cer_n0": 0.7273520332841229,
+      "wer_n1": 0.9699275362318841,
+      "cer_n1": 0.7259882138057001,
+      "n_eval": 598,
+      "n_empty_refs": 0,
+      "substitutions": 4018,
+      "deletions": 762,
+      "insertions": 574,
+      "hits": 740,
+      "wer_n2": 0.9434782608695652,
+      "cer_n2": 0.6975395876363373,
+      "bleu": 3.0215908867831014,
+      "chrf": 20.904400087577457,
+      "bleu_n2": 4.1196867059326525,
+      "chrf_n2": 24.65154979862681,
+      "wer_n1_ci95": [
+        0.9460806268868402,
+        0.9943493124241242
+      ],
+      "cer_n1_ci95": [
+        0.6997558709324344,
+        0.7591878636626715
+      ],
+      "wer_n2_ci95": [
+        0.9199907897291388,
+        0.9683291750413167
+      ],
+      "cer_n2_ci95": [
+        0.6703520266431344,
+        0.7331661720880472
+      ],
+      "chrf_n2_ci95": [
+        23.49935290139583,
+        25.933489260037817
+      ],
+      "hyp_mean_words": 8.91638795986622,
+      "hyp_empty": 0,
+      "rtf_gpu": 0.03941239766618031,
+      "infer_s": 137.86612382600651,
+      "audio_s": 3498.0394999999994
+    },
+    "drive_test": {
+      "wer_n0": 1.1387537641880936,
+      "cer_n0": 0.8391369107523852,
+      "wer_n1": 1.1341689879294337,
+      "cer_n1": 0.8422836826656744,
+      "n_eval": 279,
+      "n_empty_refs": 0,
+      "substitutions": 3348,
+      "deletions": 720,
+      "insertions": 818,
+      "hits": 240,
+      "wer_n2": 1.1306870937790159,
+      "cer_n2": 0.8258567246426727,
+      "bleu": 0.5012015032561759,
+      "chrf": 17.557262595445195,
+      "bleu_n2": 0.5480538545765566,
+      "chrf_n2": 19.969408398212202,
+      "wer_n1_ci95": [
+        1.0758197142273593,
+        1.202939089962585
+      ],
+      "cer_n1_ci95": [
+        0.7935764103340757,
+        0.9011006700524696
+      ],
+      "wer_n2_ci95": [
+        1.0728957120492009,
+        1.1985995096628754
+      ],
+      "cer_n2_ci95": [
+        0.7753186812875225,
+        0.8866488550094569
+      ],
+      "chrf_n2_ci95": [
+        19.074081848542,
+        20.94544156485173
+      ],
+      "hyp_mean_words": 15.792114695340501,
+      "hyp_empty": 0,
+      "rtf_gpu": 0.02600041217883366,
+      "infer_s": 71.61626819199773,
+      "audio_s": 2754.4281875
+    }
+  },
+  "rtf_cpu": 1.2715346548613993,
+  "eval_gpu_peak_gb": 4.126520832,
+  "params_total_m": 241.734912,
+  "params_trained_m": 241.734912,
+  "device": "cuda",
+  "config": {
+    "family": "whisper",
+    "hf_id": "openai/whisper-small",
+    "language": "ar",
+    "lr": 1e-05,
+    "batch": 8,
+    "grad_accum": 4,
+    "max_steps": 4000,
+    "gradient_checkpointing": true
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.0",
+    "accelerate": "1.16.0",
+    "datasets": "4.8.5",
+    "jiwer": "4.0.0",
+    "librosa": "0.11.0",
+    "soundfile": "0.14.0",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "flask": "3.1.3"
+  },
+  "hardware": {
+    "cpu": "x86_64",
+    "cpu_count": 2,
+    "ram_gb": 13.6,
+    "gpu": "Tesla T4",
+    "gpu_mem_gb": 15.6
+  },
+  "init_checkpoint": "/content/drive/MyDrive/tamazight-asr/models/whisper_small/final",
+  "train_time_h": 5.589619155466388,
+  "train_time_note": "cumulée sur les reprises (timing.json)",
+  "resumed_from": "/content/st_local/checkpoints/whisper_small/aug/checkpoint-2000",
+  "steps": 4000,
+  "best_step": 4000,
+  "gpu_peak_gb": 5.717756416,
+  "train_loss": 3.1024677352905274,
+  "n_train_examples": 12157,
+  "n_val_examples": 644,
+  "augmentation": {
+    "p": 0.6,
+    "speed": [
+      0.9,
+      1.1
+    ],
+    "noise_snr_db": [
+      10,
+      30
+    ],
+    "gain_db": [
+      -6,
+      6
+    ],
+    "time_shift_s": 0.3
+  },
+  "checkpoint": "models/whisper_small/aug/final",
+  "size_mb": 970.932949,
+  "drive_oversample": 3
+}

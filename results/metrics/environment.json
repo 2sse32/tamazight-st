@@ -1,0 +1,13 @@
+{
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.0",
+  "accelerate": "1.16.0",
+  "datasets": "4.8.5",
+  "jiwer": "4.0.0",
+  "librosa": "0.11.0",
+  "soundfile": "0.14.0",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "flask": "3.1.3"
+}

@@ -1,0 +1,81 @@
+% =====================================================================
+\chapter{Données}\label{chap:donnees}
+% =====================================================================
+
+Ce chapitre décrit les deux sources de données, leur fusion dans un manifeste unique et les statistiques des ensembles obtenus. Toutes les valeurs sont produites par \code{python -m src.data.prepare} et lues dans \code{results/metrics/data_stats.json}.
+
+\section{Tutlait v1}
+
+Tutlait v1~\cite{tutlait2026} est publié sur Hugging Face sous licence CC-BY-4.0. D'après sa fiche, il contient 13\,384 clips (environ 20,9~heures) enregistrés par 118 contributeurs bénévoles sur une plateforme d'annotation dédiée. Le protocole de collecte est le suivant : une phrase arabe est affichée et le contributeur l'énonce dans sa propre variété d'amazighe. Le champ \code{text} est donc une \emph{traduction} en arabe standard de ce qui est dit, et non une transcription. Les auteurs le précisent explicitement et recommandent de traiter le corpus comme un corpus de traduction de la parole.
+
+Chaque exemple comporte l'audio (16~kHz, mono), le texte arabe, la variété (\code{atlas}, \code{souss}, \code{kabyle}, \code{rifiya}), un identifiant anonyme de locuteur, le genre (souvent non renseigné), un indicateur de vérification humaine et la durée. Les partitions officielles \code{train}, \code{validation} et \code{test} sont \emph{à locuteurs disjoints}. En revanche, une partie des phrases du test apparaît aussi dans l'entraînement, prononcée par d'autres locuteurs (section~\ref{sec:vues}). Seuls 11,7~\% des clips ont été vérifiés par un relecteur selon la fiche ; aucun clip du test ne l'est.
+
+\section{Corpus complémentaire (Drive)}
+
+Le dossier Google Drive \code{Tutlite_audio_new_v2} contient \resval{data-drive-total} fichiers WAV (16~kHz) et un fichier CSV \code{tutlait_new.csv} qui décrit chaque clip : texte arabe, variété, durée, identifiant de locuteur, genre, empreinte SHA-256 et statut (\code{validated} ou \code{draft}). Les clips semblent provenir de la même plateforme : les identifiants de locuteurs ont le même format et certains sont communs aux deux corpus. Leur intérêt principal est la couverture du \textbf{tarifit} (rifain), quasi absent de Tutlait.
+
+Deux constats ont guidé leur intégration :
+\begin{itemize}
+  \item trois identifiants de locuteurs du corpus Drive (\code{spk_058}, \code{spk_059}, \code{spk_060}) existent aussi dans Tutlait ; \code{spk_058} figure dans le \emph{test} officiel de Tutlait ;
+  \item les clips des locuteurs \code{spk_058} à \code{spk_060} ont le statut \code{draft} (non relus) ; les autres sont \code{validated}.
+\end{itemize}
+
+\section{Construction du manifeste}
+
+Les deux sources sont fusionnées dans \code{data/processed/manifest.csv}, à raison d'une ligne par clip. La figure~\ref{fig:pipeline-data} résume les étapes.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.5cm and 0.45cm]
+  \node[blky] (hf) {Tutlait-v1\\(HF, 3 partitions)};
+  \node[blky, below=of hf] (dr) {Corpus Drive\\(CSV + WAV)};
+  \node[blk, right=of hf, yshift=-0.75cm] (m) {Manifeste\\unique};
+  \node[blk, right=of m] (f) {Filtres\\durée, vocab.,\\doublons};
+  \node[blk, right=of f] (s) {Répartition\\par locuteur};
+  \node[blkg, right=of s] (o) {train / val.\\test / test Drive};
+  \draw[arr] (hf) -- (m); \draw[arr] (dr) -- (m); \draw[arr] (m) -- (f); \draw[arr] (f) -- (s); \draw[arr] (s) -- (o);
+\end{tikzpicture}
+\caption{Préparation des données (\code{src/data/tutlait.py}, \code{src/data/prepare.py}).}
+\label{fig:pipeline-data}
+\end{figure}
+
+\subsection{Répartition}
+Les clips Tutlait conservent leur partition officielle. Les clips Drive sont répartis \emph{par locuteur} :
+\begin{itemize}
+  \item \textbf{test Drive} : cinq locuteurs \code{validated} choisis pour couvrir les trois variétés (\code{src_6452b090}, \code{src_1771c501}, \code{src_aa0ce127}, \code{src_d0c2d402}, \code{src_e06784dc}), auxquels s'ajoute \code{spk_058}. Ce dernier est placé en test et non en entraînement, car il appartient au test officiel de Tutlait : l'entraîner aurait créé une fuite de locuteur vers ce test ;
+  \item \textbf{entraînement} : tous les autres clips Drive.
+\end{itemize}
+Les variétés \code{rifiya} (Tutlait) et \code{rif} (Drive) sont unifiées sous l'étiquette \code{rif}.
+
+\subsection{Filtres}
+Trois filtres sont appliqués :
+\begin{enumerate}
+  \item \textbf{durée} : seuls les clips de 1 à 30~s sont conservés (fenêtre maximale de Whisper, recommandation de la fiche Tutlait). \resval{data-excl-dur} clips sont exclus ;
+  \item \textbf{vocabulaire} : pour repartir de l'adaptateur MMS du projet~1, le vocabulaire de sortie (43 symboles arabes) doit être conservé. Les clips d'\emph{entraînement} dont la cible contient un caractère absent de ce vocabulaire (lettres latines, chiffres, tifinagh, lettres arabes étendues) sont exclus : \resval{data-excl-vocab} clips. Les ensembles d'évaluation ne sont pas filtrés sur ce critère ;
+  \item \textbf{doublons} : un clip Drive d'entraînement qui reprend la même phrase, par le même locuteur, qu'un clip Tutlait est considéré comme un doublon probable et exclu (\resval{data-excl-dup} cas).
+\end{enumerate}
+Au total, \resval{data-nkept} clips sur \resval{data-ntotal} sont retenus. Une vérification automatique confirme qu'aucun locuteur n'est partagé entre l'entraînement et les ensembles d'évaluation (\resval{data-leaks} locuteur commun).
+
+\section{Statistiques}
+
+\restable{table_data.tex}{Ensembles après préparation.}{tab:data}{results/metrics/data_stats.json}
+
+Le tableau~\ref{tab:data} donne la taille de chaque ensemble. L'entraînement compte \resval{data-train-n} clips (\resval{data-train-hours}~h, \resval{data-train-speakers} locuteurs), dont \resval{data-train-ndrive} clips Drive. Le test Tutlait compte \resval{data-test-n} clips de \resval{data-test-speakers} locuteurs, et le test Drive \resval{data-drivetest-n} clips de \resval{data-drivetest-speakers} locuteurs.
+
+\restable{table_accents.tex}{Répartition par variété (nombre de clips et heures).}{tab:accents}{results/metrics/data_stats.json}
+
+\resfigure{accents.png}{Volume par variété et par ensemble (échelle logarithmique).}{fig:accents}{src/data/prepare.py}
+
+Le déséquilibre entre variétés est marqué (tableau~\ref{tab:accents}, figure~\ref{fig:accents}) : la variété atlas domine l'entraînement (\resval{data-train-acc-atlas} clips), suivie du souss (\resval{data-train-acc-souss}). Le rifain n'y compte que \resval{data-train-acc-rif} clips, presque tous issus du corpus Drive, et le kabyle \resval{data-train-acc-kabyle}. Le test Tutlait ne contient qu'un clip rifain et un clip kabyle ; seul le test Drive permet donc d'évaluer le rifain (\resval{data-drivetest-acc-rif} clips).
+
+\resfigure{durations.png}{Distribution des durées des clips retenus.}{fig:durations}{src/data/prepare.py}
+\resfigure{words.png}{Nombre de mots par traduction de référence (cible T).}{fig:words}{src/data/prepare.py}
+
+Les clips durent en moyenne \resval{data-train-meandur}~s en entraînement et \resval{data-drivetest-meandur}~s dans le test Drive (figure~\ref{fig:durations}) ; les références comptent en moyenne \resval{data-train-meanwords} mots (figure~\ref{fig:words}). Les clips Drive sont donc plus longs que ceux de Tutlait.
+
+\section{Phrases vues et phrases inédites}\label{sec:vues}
+
+Les partitions de Tutlait séparent les locuteurs, mais pas les phrases. \resval{data-test-seentext} des \resval{data-test-n} clips du test (et \resval{data-validation-seentext} des \resval{data-validation-n} clips de validation) ont une référence identique à une phrase de l'entraînement. Pour ces clips, un modèle peut produire la bonne traduction en reconnaissant la phrase apprise plutôt qu'en traduisant réellement. Nous rapportons donc séparément les scores sur les phrases \emph{vues} et \emph{inédites} (chapitre~\ref{chap:resultats}). Dans le test Drive, seules \resval{data-drivetest-seentext} phrases sont vues : ce test mesure surtout la généralisation à de nouvelles phrases, de nouveaux locuteurs et au rifain.
+
+\section{Éthique et licences}
+
+Tutlait-v1 est sous licence CC-BY-4.0 (attribution requise ; les phrases issues de Tatoeba restent sous CC-BY~2.0~FR). Les identités des locuteurs y sont remplacées par des identifiants anonymes, mais la voix reste une donnée biométrique : la fiche interdit d'utiliser le corpus pour identifier, profiler ou cloner un locuteur. Par prudence, aucun fichier audio (ni de Tutlait, ni du corpus Drive) n'est publié dans le dépôt GitHub : seuls le code, la configuration et les résultats agrégés le sont.

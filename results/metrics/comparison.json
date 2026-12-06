@@ -1,0 +1,132 @@
+{
+  "runs": [
+    "whisper_small/p1",
+    "whisper_small/aug",
+    "mms/p1",
+    "mms/aug"
+  ],
+  "best": {
+    "model": "whisper_small",
+    "experiment": "aug",
+    "label": "Whisper Small — Réaffiné + augmentation",
+    "rule": "chrf_n2 le plus élevé sur le test Tutlait",
+    "selection_metric": "chrf_n2",
+    "value": 24.65154979862681,
+    "ranking": [
+      "whisper_small/aug",
+      "whisper_small/p1",
+      "mms/aug",
+      "mms/p1"
+    ]
+  },
+  "significance": [
+    {
+      "set": "test",
+      "a": "whisper_small/p1",
+      "b": "whisper_small/aug",
+      "p_chrf_a_gt_b": 1.0,
+      "p_chrf_b_gt_a": 0.0,
+      "p_wer_a_lt_b": 1.0,
+      "p_wer_b_lt_a": 0.0
+    },
+    {
+      "set": "test",
+      "a": "whisper_small/p1",
+      "b": "mms/p1",
+      "p_chrf_a_gt_b": 0.0,
+      "p_chrf_b_gt_a": 1.0,
+      "p_wer_a_lt_b": 1.0,
+      "p_wer_b_lt_a": 0.0
+    },
+    {
+      "set": "test",
+      "a": "whisper_small/p1",
+      "b": "mms/aug",
+      "p_chrf_a_gt_b": 0.0,
+      "p_chrf_b_gt_a": 1.0,
+      "p_wer_a_lt_b": 1.0,
+      "p_wer_b_lt_a": 0.0
+    },
+    {
+      "set": "test",
+      "a": "whisper_small/aug",
+      "b": "mms/p1",
+      "p_chrf_a_gt_b": 0.0,
+      "p_chrf_b_gt_a": 1.0,
+      "p_wer_a_lt_b": 0.0,
+      "p_wer_b_lt_a": 1.0
+    },
+    {
+      "set": "test",
+      "a": "whisper_small/aug",
+      "b": "mms/aug",
+      "p_chrf_a_gt_b": 0.0,
+      "p_chrf_b_gt_a": 1.0,
+      "p_wer_a_lt_b": 0.002,
+      "p_wer_b_lt_a": 0.998
+    },
+    {
+      "set": "test",
+      "a": "mms/p1",
+      "b": "mms/aug",
+      "p_chrf_a_gt_b": 1.0,
+      "p_chrf_b_gt_a": 0.0,
+      "p_wer_a_lt_b": 1.0,
+      "p_wer_b_lt_a": 0.0
+    },
+    {
+      "set": "drive_test",
+      "a": "whisper_small/p1",
+      "b": "whisper_small/aug",
+      "p_chrf_a_gt_b": 1.0,
+      "p_chrf_b_gt_a": 0.0,
+      "p_wer_a_lt_b": 0.976,
+      "p_wer_b_lt_a": 0.024
+    },
+    {
+      "set": "drive_test",
+      "a": "whisper_small/p1",
+      "b": "mms/p1",
+      "p_chrf_a_gt_b": 0.0,
+      "p_chrf_b_gt_a": 1.0,
+      "p_wer_a_lt_b": 1.0,
+      "p_wer_b_lt_a": 0.0
+    },
+    {
+      "set": "drive_test",
+      "a": "whisper_small/p1",
+      "b": "mms/aug",
+      "p_chrf_a_gt_b": 0.0,
+      "p_chrf_b_gt_a": 1.0,
+      "p_wer_a_lt_b": 1.0,
+      "p_wer_b_lt_a": 0.0
+    },
+    {
+      "set": "drive_test",
+      "a": "whisper_small/aug",
+      "b": "mms/p1",
+      "p_chrf_a_gt_b": 0.0,
+      "p_chrf_b_gt_a": 1.0,
+      "p_wer_a_lt_b": 1.0,
+      "p_wer_b_lt_a": 0.0
+    },
+    {
+      "set": "drive_test",
+      "a": "whisper_small/aug",
+      "b": "mms/aug",
+      "p_chrf_a_gt_b": 0.0,
+      "p_chrf_b_gt_a": 1.0,
+      "p_wer_a_lt_b": 1.0,
+      "p_wer_b_lt_a": 0.0
+    },
+    {
+      "set": "drive_test",
+      "a": "mms/p1",
+      "b": "mms/aug",
+      "p_chrf_a_gt_b": 1.0,
+      "p_chrf_b_gt_a": 0.0,
+      "p_wer_a_lt_b": 1.0,
+      "p_wer_b_lt_a": 0.0
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+% =====================================================================
+\chapter{État de l'art}\label{chap:etatart}
+% =====================================================================
+
+\section{La langue amazighe et ses variétés}
+
+L'amazighe (ou berbère) appartient à la famille afro-asiatique. Il forme un continuum de variétés parlées en Afrique du Nord et au Sahel. Au Maroc, on distingue traditionnellement trois grandes variétés : le \emph{tarifit} au nord (Rif), le \emph{tamazight} du Moyen-Atlas et du Haut-Atlas oriental (dit ici « atlas »), et le \emph{tachelhit} (\tfng{ⵜⴰⵛⵍⵃⵉⵜ}) au sud-ouest (Souss), auxquels s'ajoute l'amazighe standard marocain promu par l'IRCAM~\cite{ameur2004initiation}. Le kabyle, parlé en Algérie, appartient au même ensemble.
+
+Ces variétés présentent des différences phonologiques et lexicales notables. Le tachelhit, par exemple, possède un système vocalique réduit (/a/, /i/, /u/), des consonnes pharyngalisées, une opposition de gémination et des syllabes sans voyelle~\cite{ridouane2008syllables}. Zellou et Lahrouchi ont montré qu'un système ASR arabe transféré au tachelhit reconnaît moins bien les mots sans voyelle~\cite{zellou2024linguistic}. Pour un système automatique, la variation entre variétés constitue donc un changement de domaine acoustique et lexical.
+
+Trois écritures coexistent : le tifinagh (bloc Unicode U+2D30--U+2D7F~\cite{unicode_tifinagh}), l'alphabet latin et l'alphabet arabe. Dans ce travail, la question de l'écriture de l'amazighe est contournée : la sortie attendue est un texte en \emph{arabe standard}, langue dotée d'une orthographe normée.
+
+\section{Langues à faibles ressources}
+
+Une langue est dite \emph{à faibles ressources} lorsqu'elle manque de corpus, de lexiques, d'outils ou de normes orthographiques~\cite{besacier2014automatic}. La plupart des langues du monde sont dans ce cas~\cite{joshi2020state}. Les stratégies usuelles sont : (i) le transfert à partir de modèles pré-entraînés multilingues, (ii) l'apprentissage auto-supervisé sur de l'audio non annoté~\cite{baevski2020wav2vec}, (iii) l'augmentation de données~\cite{ko2015audio,park2019specaugment}, (iv) l'adaptation paramétriquement efficace par adaptateurs~\cite{houlsby2019parameter,pratap2023mms} et (v) la collecte participative~\cite{ardila2020common}. Ce travail combine (i), (iii) et (iv).
+
+\section{De la reconnaissance à la traduction de la parole}
+
+\subsection{Reconnaissance automatique de la parole}
+Étant donnée une séquence acoustique $X=(x_1,\dots,x_T)$, l'ASR cherche la séquence de symboles $\hat{W}=\arg\max_W P(W\mid X)$ \emph{dans la même langue} que l'audio. Les approches classiques décomposent cette probabilité en un modèle acoustique et un modèle de langage~\cite{rabiner1989tutorial} ; les approches de bout en bout modélisent directement $P(W\mid X)$~\cite{graves2006connectionist,vaswani2017attention}.
+
+\subsection{Traduction de la parole}
+La traduction de la parole (ST) produit un texte dans une \emph{autre} langue que celle de l'audio. L'approche historique est une cascade ASR puis traduction automatique. Elle suppose une transcription de la langue source, inexistante ici : Tutlait ne fournit pas de transcription amazighe. Les approches de bout en bout, proposées par Bérard et al.~\cite{berard2016listen} puis Weiss et al.~\cite{weiss2017sequence}, apprennent directement la correspondance audio $\rightarrow$ texte cible. Elles sont particulièrement adaptées aux langues sans écriture stabilisée. Bansal et al. ont montré qu'un pré-entraînement sur une tâche de reconnaissance dans une langue richement dotée améliore la ST dans un contexte à faibles ressources~\cite{bansal2019pretraining} --- un argument en faveur du transfert depuis des modèles déjà adaptés, comme ceux du projet~1. Des corpus comme MuST-C~\cite{digangi2019mustc} ont structuré la recherche sur les langues européennes. Pour l'amazighe vers l'arabe, Tutlait-v1~\cite{tutlait2026} est, à notre connaissance, l'un des premiers corpus publics de cette taille.
+
+\begin{attention}
+En ST, plusieurs traductions correctes existent pour un même énoncé ; une référence unique sous-estime donc la qualité réelle. De plus, la traduction de Tutlait a été produite \emph{avant} l'enregistrement (le locuteur lit une phrase arabe puis la dit dans sa variété) : la parole peut s'écarter librement du texte de référence.
+\end{attention}
+
+\section{Architectures de bout en bout}
+
+\subsection{CTC}\label{sec:ctc}
+La perte CTC~\cite{graves2006connectionist} entraîne un encodeur à prédire, pour chaque trame, une distribution sur le vocabulaire augmenté d'un symbole \emph{blank}, sans alignement préalable :
+\begin{equation}
+P(y\mid X)=\sum_{\pi\in\mathcal{B}^{-1}(y)}\prod_{t=1}^{T}P(\pi_t\mid X),\qquad \mathcal{L}_{\mathrm{CTC}}=-\log P(y\mid X),
+\end{equation}
+où $\mathcal{B}$ fusionne les répétitions puis supprime les \emph{blanks}. CTC impose un alignement \emph{monotone} entre l'audio et la sortie et suppose l'indépendance conditionnelle des sorties entre trames. Ces deux hypothèses conviennent à la transcription, mais beaucoup moins à la traduction, où l'ordre des mots peut différer entre langues et où la sortie n'est pas une image fidèle des sons.
+
+\subsection{Encodeur-décodeur à attention}
+Les modèles séquence-à-séquence fondés sur le \en{Transformer}~\cite{vaswani2017attention} modélisent $P(y\mid X)=\prod_i P(y_i\mid y_{<i},X)$ de façon autorégressive. Le décodeur agit comme un modèle de langage conditionnel et l'attention croisée permet des réordonnancements : c'est l'architecture naturelle de la ST de bout en bout~\cite{weiss2017sequence}. En contrepartie, le décodeur peut produire des \emph{hallucinations}, c'est-à-dire du texte fluide sans lien avec l'audio.
+
+\subsection{Whisper}
+Whisper~\cite{radford2023whisper} est un \en{Transformer} encodeur-décodeur entraîné sur 680\,000 heures d'audio faiblement supervisé, en multitâche (transcription, traduction vers l'anglais, identification de la langue), les tâches étant sélectionnées par des jetons spéciaux. L'entrée est un log-spectrogramme de Mel à 80 canaux sur des fenêtres de 30~s ; la sortie est une suite de jetons BPE au niveau des octets, capable de représenter l'arabe. Whisper Small compte environ 244~M de paramètres. L'amazighe ne fait pas partie de ses langues ; comme dans le projet~1, nous utilisons le préfixe \code{<|ar|><|transcribe|>}, puisque la cible est en arabe.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.55cm and 0.6cm]
+  \node[blky] (wav) {Audio 16~kHz\\(30~s)};
+  \node[blk, right=of wav] (mel) {Log-Mel\\80 canaux};
+  \node[blk, right=of mel] (enc) {Encodeur\\\en{Transformer}};
+  \node[blkg, below=1.1cm of enc] (dec) {Décodeur\\\en{Transformer}};
+  \node[blky, left=of dec, text width=3.4cm] (tok) {\code{<|sot|><|ar|>}\\\code{<|transcribe|>}};
+  \node[blky, right=of dec] (out) {Texte arabe\\(BPE)};
+  \draw[arr] (wav) -- (mel); \draw[arr] (mel) -- (enc);
+  \draw[arr] (enc) -- node[right, font=\footnotesize]{attention croisée} (dec);
+  \draw[arr] (tok) -- (dec); \draw[arr] (dec) -- (out);
+\end{tikzpicture}
+\caption{Whisper utilisé pour la traduction amazighe $\rightarrow$ arabe (d'après~\cite{radford2023whisper}).}
+\label{fig:whisper}
+\end{figure}
+
+\subsection{MMS et les adaptateurs}
+MMS~\cite{pratap2023mms} étend wav2vec~2.0~\cite{baevski2020wav2vec} à plus de 1\,400 langues en pré-entraînement et 1\,107 langues en reconnaissance. Le modèle \code{mms-1b-all} (environ 1~Md de paramètres) partage un encodeur commun et charge, pour chaque langue, un petit \emph{adaptateur} inséré dans les blocs \en{Transformer} et une couche de sortie propre au vocabulaire~\cite{mms_hf_doc}. Ce principe, issu de Houlsby et al.~\cite{houlsby2019parameter}, permet d'adapter le modèle en n'entraînant qu'environ 2~M de paramètres~\cite{vonplaten2023mmsblog}. MMS est un modèle CTC : il hérite donc des limites de CTC pour la traduction (section~\ref{sec:ctc}). Ses poids sont sous licence CC-BY-NC~4.0~\cite{mms1ball}.
+
+\begin{table}[H]\centering\small
+\caption{Les deux architectures réaffinées (informations publiées et choix du projet~1).}
+\label{tab:archi}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+ & \textbf{Whisper Small} & \textbf{MMS-1B (adaptateur)} \\ \midrule
+Famille & Encodeur-décodeur à attention & Encodeur + CTC \\
+Paramètres & $\approx$244~M (tous entraînés) & $\approx$1~Md (adaptateur + tête entraînés) \\
+Entrée & Log-Mel 80 canaux & Forme d'onde brute \\
+Sortie & Jetons BPE (octets) & Caractères arabes (43 symboles) \\
+Réordonnancement & Oui (attention) & Non (alignement monotone) \\
+Point de départ & État affiné du projet~1 & Adaptateur affiné du projet~1 \\
+Licence & MIT & CC-BY-NC~4.0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Augmentation de données audio}
+
+L'augmentation de données crée des variantes artificielles des exemples d'entraînement pour améliorer la généralisation. Pour la parole, les techniques les plus utilisées sont :
+\begin{itemize}
+  \item la \textbf{perturbation de vitesse} (\en{speed perturbation}), qui rééchantillonne le signal d'un facteur proche de 1 (typiquement 0,9 et 1,1) et modifie à la fois la durée et la hauteur ; Ko et al. ont rapporté des gains réguliers sur plusieurs tâches de reconnaissance~\cite{ko2015audio} ;
+  \item l'\textbf{ajout de bruit} à un rapport signal sur bruit contrôlé, à partir de bruits synthétiques ou de corpus comme MUSAN~\cite{snyder2015musan} ;
+  \item \textbf{SpecAugment}~\cite{park2019specaugment}, qui masque des bandes de fréquences et de temps directement dans le spectrogramme ;
+  \item des transformations simples : variation de gain, décalage temporel, réverbération simulée.
+\end{itemize}
+L'augmentation agit comme un régulariseur. Elle est d'autant plus utile que les données sont rares, mais elle ne crée pas de nouveaux locuteurs ni de nouvelles phrases : elle ne remplace pas la diversité réelle des données.
+
+\section{Évaluation de la traduction}
+
+\subsection{WER et CER}
+Le WER est la distance d'édition entre hypothèse et référence, rapportée au nombre de mots de la référence ; le CER en est l'équivalent sur les caractères~\cite{morris2004wer}. Ces métriques supposent qu'il existe \emph{une} sortie correcte, mot pour mot. Elles pénalisent les paraphrases et peuvent dépasser 100~\% lorsque l'hypothèse contient de nombreuses insertions. Le projet~1 a montré qu'en traduction, un modèle produisant des sorties très courtes peut obtenir un WER plus bas qu'un modèle produisant des phrases plus proches du sens.
+
+\subsection{BLEU}
+BLEU~\cite{papineni2002bleu} combine les précisions des $n$-grammes de mots ($n\le4$) et une pénalité de brièveté :
+\begin{equation}
+\mathrm{BLEU}=\mathrm{BP}\cdot\exp\Big(\sum_{n=1}^{4}\tfrac14\log p_n\Big),\qquad \mathrm{BP}=\min\big(1,\,e^{1-r/c}\big),
+\end{equation}
+où $c$ et $r$ sont les longueurs totales de l'hypothèse et de la référence. Sur des scores faibles et pour une langue morphologiquement riche comme l'arabe (mots agglutinant articles, prépositions et pronoms), BLEU est peu discriminant : un seul affixe différent rend le mot entier faux. Nous utilisons l'implémentation sacreBLEU, recommandée pour la comparabilité~\cite{post2018call}.
+
+\subsection{chrF}
+chrF~\cite{popovic2015chrf} calcule une F-mesure sur les $n$-grammes de \emph{caractères} ($n\le6$), avec $\beta=2$ (le rappel compte deux fois plus que la précision) :
+\begin{equation}
+\mathrm{chrF}_\beta=(1+\beta^2)\,\frac{\mathrm{chrP}\cdot\mathrm{chrR}}{\beta^2\,\mathrm{chrP}+\mathrm{chrR}}.
+\end{equation}
+Il récompense les correspondances partielles de mots (racine correcte, affixe différent), ce qui le rend mieux adapté à l'arabe et aux scores faibles. Comme il porte surtout sur le rappel, une sortie très courte ou vide est fortement pénalisée, ce qui corrige le biais du WER observé dans le projet~1.
+
+\subsection{Significativité statistique}
+Les différences entre systèmes sont évaluées par \emph{bootstrap apparié}~\cite{koehn2004significance} : on rééchantillonne avec remise les énoncés du test, on recalcule le score de chaque système sur chaque échantillon, et l'on compte la proportion d'échantillons où la conclusion s'inverse. Cette proportion est une $p$-valeur unilatérale.
+
+\section{Travaux existants sur l'amazighe}\label{sec:travaux}
+
+Les premiers travaux sur la parole amazighe portaient sur de petits vocabulaires (chiffres, lettres, mots isolés) avec des HMM~\cite{satori2014investigation,telmem2018estimation} ou des réseaux CNN-LSTM~\cite{daouad2023automatic}, et sur le tarifit~\cite{elouahabi2019toward}. Pour le tachelhit, Zellou et Lahrouchi ont étudié le transfert d'un ASR arabe~\cite{zellou2024linguistic}, et Atouf et al. ont publié un corpus parallèle tachelhit--darija~\cite{atouf2025tachelhiyt}. Le projet~1~\cite{projet1_tamazightasr} a comparé quatre architectures de bout en bout sur le corpus \code{Tamazight-ASR-Dataset-v2}~\cite{dahimi_asrv2} et constaté le caractère de traduction de ses annotations. Tutlait-v1~\cite{tutlait2026} assume explicitement ce caractère et fournit des partitions à locuteurs disjoints. À notre connaissance, aucun résultat de référence publié n'existe encore sur ce corpus ; les résultats de ce rapport ne peuvent donc pas être comparés à des chiffres extérieurs.
+
+\AFaire{vérifier au moment de la soutenance si des résultats publiés sur Tutlait-v1 existent et les citer (auteurs, année, DOI).}

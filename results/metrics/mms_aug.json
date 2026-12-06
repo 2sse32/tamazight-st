@@ -1,0 +1,157 @@
+{
+  "model": "mms",
+  "label": "MMS-1B (adapt.)",
+  "experiment": "aug",
+  "status": "terminé",
+  "sets": {
+    "test": {
+      "wer_n0": 0.9863437727603788,
+      "cer_n0": 0.8352905650248289,
+      "wer_n1": 0.9842391304347826,
+      "cer_n1": 0.8309266981424682,
+      "n_eval": 598,
+      "n_empty_refs": 0,
+      "substitutions": 2029,
+      "deletions": 3393,
+      "insertions": 11,
+      "hits": 98,
+      "wer_n2": 0.9813405797101449,
+      "cer_n2": 0.8198717251875204,
+      "bleu": 0.04510986910135277,
+      "chrf": 5.8410662362057115,
+      "bleu_n2": 0.0489983409869628,
+      "chrf_n2": 6.514955743037257,
+      "wer_n1_ci95": [
+        0.9803528090801447,
+        0.9876943063860629
+      ],
+      "cer_n1_ci95": [
+        0.8203842411955868,
+        0.8414995860571779
+      ],
+      "wer_n2_ci95": [
+        0.9772895476432589,
+        0.9849493791169615
+      ],
+      "cer_n2_ci95": [
+        0.8087361979980388,
+        0.8307627845421904
+      ],
+      "chrf_n2_ci95": [
+        5.960132542921657,
+        7.14193015880658
+      ],
+      "hyp_mean_words": 3.5752508361204014,
+      "hyp_empty": 22,
+      "rtf_gpu": 0.029916356831877867,
+      "infer_s": 104.64859789400361,
+      "audio_s": 3498.0394999999994
+    },
+    "drive_test": {
+      "wer_n0": 0.9960620801482511,
+      "cer_n0": 0.8621231029346644,
+      "wer_n1": 0.994196843082637,
+      "cer_n1": 0.8584893960064492,
+      "n_eval": 279,
+      "n_empty_refs": 0,
+      "substitutions": 1415,
+      "deletions": 2862,
+      "insertions": 6,
+      "hits": 31,
+      "wer_n2": 0.9937325905292479,
+      "cer_n2": 0.8502669192354055,
+      "bleu": 0.011322427194784311,
+      "chrf": 5.105401316027983,
+      "bleu_n2": 0.011480821287783424,
+      "chrf_n2": 5.580011993473578,
+      "wer_n1_ci95": [
+        0.9908768042702047,
+        0.9975616533679595
+      ],
+      "cer_n1_ci95": [
+        0.8441208392316445,
+        0.8725641631125387
+      ],
+      "wer_n2_ci95": [
+        0.9904385231838079,
+        0.9970660174288837
+      ],
+      "cer_n2_ci95": [
+        0.8363525568873518,
+        0.8640001458734384
+      ],
+      "chrf_n2_ci95": [
+        4.933876678608021,
+        6.280897676016913
+      ],
+      "hyp_mean_words": 5.204301075268817,
+      "hyp_empty": 7,
+      "rtf_gpu": 0.016772161749451127,
+      "infer_s": 46.197715087997494,
+      "audio_s": 2754.4281875
+    }
+  },
+  "rtf_cpu": 1.3536910244600142,
+  "eval_gpu_peak_gb": 14.888705536,
+  "params_total_m": 964.702379,
+  "params_trained_m": 2.206251,
+  "device": "cuda",
+  "config": {
+    "family": "mms",
+    "hf_id": "facebook/mms-1b-all",
+    "lr": 0.001,
+    "batch": 2,
+    "grad_accum": 16,
+    "epochs": 8,
+    "train_adapter_only": true
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.0",
+    "accelerate": "1.16.0",
+    "datasets": "4.8.5",
+    "jiwer": "4.0.0",
+    "librosa": "0.11.0",
+    "soundfile": "0.14.0",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "flask": "3.1.3"
+  },
+  "hardware": {
+    "cpu": "x86_64",
+    "cpu_count": 2,
+    "ram_gb": 13.6,
+    "gpu": "Tesla T4",
+    "gpu_mem_gb": 15.6
+  },
+  "init_checkpoint": "/content/drive/MyDrive/tamazight-asr/models/mms/final",
+  "train_time_h": 6.4733937495516685,
+  "train_time_note": "cumulée sur les reprises (timing.json)",
+  "resumed_from": "/content/st_local/checkpoints/mms/aug/checkpoint-2000",
+  "steps": 3040,
+  "best_step": 3040,
+  "gpu_peak_gb": 14.714861056,
+  "train_loss": 42.10332359900841,
+  "n_train_examples": 12157,
+  "n_val_examples": 644,
+  "augmentation": {
+    "p": 0.6,
+    "speed": [
+      0.9,
+      1.1
+    ],
+    "noise_snr_db": [
+      10,
+      30
+    ],
+    "gain_db": [
+      -6,
+      6
+    ],
+    "time_shift_s": 0.3
+  },
+  "checkpoint": "models/mms/aug/final",
+  "size_mb": 8.860525,
+  "drive_oversample": 3
+}

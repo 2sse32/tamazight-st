@@ -1,0 +1,122 @@
+char,codepoint,category,count
+ا,U+0627,lettre arabe,76582
+ل,U+0644,lettre arabe,61004
+ي,U+064A,lettre arabe,44813
+ن,U+0646,lettre arabe,36139
+م,U+0645,lettre arabe,32466
+ت,U+062A,lettre arabe,27389
+و,U+0648,lettre arabe,23320
+ر,U+0631,lettre arabe,21230
+ه,U+0647,lettre arabe,20529
+ب,U+0628,lettre arabe,19517
+أ,U+0623,lettre arabe,19290
+ك,U+0643,lettre arabe,18086
+ع,U+0639,lettre arabe,17318
+د,U+062F,lettre arabe,16643
+ف,U+0641,lettre arabe,13630
+س,U+0633,lettre arabe,13114
+ق,U+0642,lettre arabe,12182
+ح,U+062D,lettre arabe,10837
+ة,U+0629,lettre arabe,10017
+َ,U+064E,diacritique,9731
+ج,U+062C,lettre arabe,7690
+ذ,U+0630,lettre arabe,6229
+خ,U+062E,lettre arabe,5037
+ش,U+0634,lettre arabe,4586
+ص,U+0635,lettre arabe,4523
+ى,U+0649,lettre arabe,4430
+ط,U+0637,lettre arabe,4226
+ِ,U+0650,diacritique,4192
+إ,U+0625,lettre arabe,4048
+ُ,U+064F,diacritique,3391
+ض,U+0636,lettre arabe,3294
+ْ,U+0652,diacritique,3045
+ز,U+0632,lettre arabe,2893
+غ,U+063A,lettre arabe,2563
+ث,U+062B,lettre arabe,2542
+ء,U+0621,lettre arabe,2085
+ً,U+064B,diacritique,1868
+ئ,U+0626,lettre arabe,1835
+ّ,U+0651,diacritique,1528
+ظ,U+0638,lettre arabe,1275
+آ,U+0622,lettre arabe,823
+ؤ,U+0624,lettre arabe,435
+ٍ,U+064D,diacritique,298
+ٌ,U+064C,diacritique,219
+a,U+0061,lettre latine,68
+e,U+0065,lettre latine,64
+ⴰ,U+2D30,tifinagh,60
+r,U+0072,lettre latine,42
+ⵉ,U+2D49,tifinagh,40
+s,U+0073,lettre latine,38
+n,U+006E,lettre latine,37
+t,U+0074,lettre latine,32
+ⵏ,U+2D4F,tifinagh,32
+ⴷ,U+2D37,tifinagh,29
+ⵜ,U+2D5C,tifinagh,26
+o,U+006F,lettre latine,22
+l,U+006C,lettre latine,22
+ⵙ,U+2D59,tifinagh,22
+y,U+0079,lettre latine,20
+1,U+0031,chiffre,20
+d,U+0064,lettre latine,20
+h,U+0068,lettre latine,18
+k,U+006B,lettre latine,16
+ⵎ,U+2D4E,tifinagh,15
+ⵍ,U+2D4D,tifinagh,15
+ⵔ,U+2D54,tifinagh,12
+m,U+006D,lettre latine,12
+2,U+0032,chiffre,10
+i,U+0069,lettre latine,10
+w,U+0077,lettre latine,10
+8,U+0038,chiffre,9
+ⴽ,U+2D3D,tifinagh,9
+ی,U+06CC,lettre arabe,9
+ⵓ,U+2D53,tifinagh,9
+0,U+0030,chiffre,9
+f,U+0066,lettre latine,8
+ⴳ,U+2D33,tifinagh,8
+9,U+0039,chiffre,8
+z,U+007A,lettre latine,7
+u,U+0075,lettre latine,7
+ⵢ,U+2D62,tifinagh,7
+6,U+0036,chiffre,7
+ⵡ,U+2D61,tifinagh,7
+4,U+0034,chiffre,6
+g,U+0067,lettre latine,6
+ⵖ,U+2D56,tifinagh,5
+ⴹ,U+2D39,tifinagh,5
+ⵃ,U+2D43,tifinagh,5
+b,U+0062,lettre latine,4
+c,U+0063,lettre latine,4
+A,U+0041,lettre latine,4
+ݣ,U+0763,lettre amazighe compl.,4
+I,U+0049,lettre latine,3
+ⴱ,U+2D31,tifinagh,3
+ⵇ,U+2D47,tifinagh,3
+ⵥ,U+2D65,tifinagh,3
+3,U+0033,chiffre,3
+ⴼ,U+2D3C,tifinagh,3
+7,U+0037,chiffre,2
+p,U+0070,lettre latine,2
+W,U+0057,lettre latine,2
+ٱ,U+0671,lettre arabe,2
+v,U+0076,lettre latine,2
+ⵟ,U+2D5F,tifinagh,2
+ⵣ,U+2D63,tifinagh,2
+j,U+006A,lettre latine,2
+گ,U+06AF,lettre amazighe compl.,2
+D,U+0044,lettre latine,1
+ⵚ,U+2D5A,tifinagh,1
+ⵊ,U+2D4A,tifinagh,1
+ⵀ,U+2D40,tifinagh,1
+ⵄ,U+2D44,tifinagh,1
+ⵕ,U+2D55,tifinagh,1
+ⵛ,U+2D5B,tifinagh,1
+ⴻ,U+2D3B,tifinagh,1
+S,U+0053,lettre latine,1
+O,U+004F,lettre latine,1
+G,U+0047,lettre latine,1
+č,U+010D,lettre latine,1
+q,U+0071,lettre latine,1
+5,U+0035,chiffre,1

@@ -1,0 +1,43 @@
+/* Tamazight ASR — identité visuelle sobre inspirée des couleurs amazighes */
+@font-face { font-family: "Amiri"; src: url("../fonts/Amiri-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "Amiri"; src: url("../fonts/Amiri-Bold.ttf") format("truetype"); font-weight: 700; }
+@font-face { font-family: "Noto Sans Tifinagh"; src: url("../fonts/NotoSansTifinagh-Regular.ttf") format("truetype"); }
+
+:root {
+  --az-blue: #1E5AA8; --az-green: #2E8B57; --az-yellow: #E8B400; --az-red: #C0392B;
+  --az-ink: #191919; --az-muted: #666; --az-bg: #f7f8fa; --az-line: #e7e7e7;
+}
+body { background: var(--az-bg); color: var(--az-ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.az-stripe { display: flex; height: 6px; }
+.az-stripe span { flex: 1; }
+.az-stripe span:nth-child(1) { background: var(--az-blue); }
+.az-stripe span:nth-child(2) { background: var(--az-green); }
+.az-stripe span:nth-child(3) { background: var(--az-yellow); }
+.az-nav { background: #fff; border-bottom: 1px solid var(--az-line); }
+.az-nav .nav-link.active { color: var(--az-blue); font-weight: 600; }
+.az-yaz { color: var(--az-red); font-family: "Noto Sans Tifinagh", sans-serif; font-size: 1.6rem; line-height: 1; }
+.tfng { font-family: "Noto Sans Tifinagh", sans-serif; }
+.az-hero { background: #fff; border: 1px solid var(--az-line); border-radius: 12px; }
+.az-sample { font-family: "Amiri", serif; font-size: 4.5rem; color: var(--az-blue); line-height: 1.3; }
+.az-card { border: 1px solid var(--az-line); border-radius: 12px; }
+.btn-az { background: var(--az-blue); border-color: var(--az-blue); color: #fff; }
+.btn-az:hover, .btn-az:focus { background: #174a8b; border-color: #174a8b; color: #fff; }
+.btn-az:disabled { background: #8fb0d8; border-color: #8fb0d8; }
+.nav-pills .nav-link.active { background: var(--az-green); }
+.az-output { font-family: "Amiri", serif; font-size: 1.7rem; line-height: 2.1; min-height: 220px;
+  padding: 1rem 1.25rem; background: #fbfcfd; border: 1px dashed #cfd6de; border-radius: 10px; text-align: right;
+  white-space: pre-wrap; word-break: break-word; }
+.az-output .placeholder-text { font-family: system-ui, sans-serif; font-size: 1rem; color: #999; }
+.az-table { table-layout: fixed; width: 100%; }
+.az-table th:nth-child(1) { width: 9rem; } .az-table th:nth-child(2) { width: auto; }
+.az-table th:nth-child(n+3) { width: 5.5rem; }
+.az-table td.ar { font-family: "Amiri", serif; font-size: 1.35rem; direction: rtl; text-align: right;
+  overflow-wrap: anywhere; word-break: break-word; }
+.az-table mark { background: #fde7c7; padding: 0 .15em; border-radius: 3px; }
+.rec-dot { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; background: var(--az-red); margin-right: .25rem; }
+.recording .rec-dot { animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .2; } }
+.az-footer { border-top: 1px solid var(--az-line); background: #fff; padding: 1rem 0; margin-top: 2rem; color: var(--az-muted); }
+input[dir="rtl"] { font-family: "Amiri", serif; font-size: 1.15rem; }
+@media (max-width: 576px) { .az-sample { font-size: 3rem; } .az-output { font-size: 1.4rem; } }
+.az-table .ar-cell { max-height: 9rem; overflow-y: auto; }

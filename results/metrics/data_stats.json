@@ -1,0 +1,133 @@
+{
+  "n_total": 14019,
+  "n_kept": 12980,
+  "excluded": {
+    "durée hors [1 ; 30] s": 699,
+    "caractère hors vocabulaire (latin, chiffre, tifinagh...)": 340
+  },
+  "excluded_by_subset": {
+    "train": 1013,
+    "validation": 18,
+    "test": 8
+  },
+  "speaker_leaks": {
+    "validation": 0,
+    "test": 0,
+    "drive_test": 0
+  },
+  "subsets": {
+    "train": {
+      "n": 11459,
+      "hours": 18.679621880700854,
+      "speakers": 59,
+      "mean_dur": 5.868456127980022,
+      "median_dur": 4.320000171661377,
+      "mean_words": 10.399074962911248,
+      "verified": 1755,
+      "n_drive": 349,
+      "seen_text": 0,
+      "accents": {
+        "atlas": 8223,
+        "souss": 3012,
+        "rif": 198,
+        "kabyle": 26
+      },
+      "accent_hours": {
+        "atlas": 12.09169535403384,
+        "kabyle": 0.02170439259873496,
+        "rif": 0.5377916669527689,
+        "souss": 6.028430467115508
+      },
+      "gender": {
+        "nan": 7071,
+        "male": 2818,
+        "female": 1380,
+        "non renseigné": 190
+      }
+    },
+    "validation": {
+      "n": 644,
+      "hours": 0.8829453827606307,
+      "speakers": 23,
+      "mean_dur": 4.935719530960047,
+      "median_dur": 3.9000000953674316,
+      "mean_words": 8.448757763975156,
+      "verified": 0,
+      "n_drive": 0,
+      "seen_text": 429,
+      "accents": {
+        "atlas": 445,
+        "souss": 199
+      },
+      "accent_hours": {
+        "atlas": 0.5371390971541404,
+        "souss": 0.34580628560649024
+      },
+      "gender": {
+        "female": 533,
+        "male": 59,
+        "nan": 52
+      }
+    },
+    "test": {
+      "n": 598,
+      "hours": 0.9716776398155424,
+      "speakers": 38,
+      "mean_dur": 5.849564386849419,
+      "median_dur": 4.0637500286102295,
+      "mean_words": 9.23076923076923,
+      "verified": 0,
+      "n_drive": 0,
+      "seen_text": 258,
+      "accents": {
+        "atlas": 452,
+        "souss": 144,
+        "rif": 1,
+        "kabyle": 1
+      },
+      "accent_hours": {
+        "atlas": 0.7616638208097882,
+        "kabyle": 0.0004166666666666667,
+        "rif": 0.000877204868528578,
+        "souss": 0.20871994747055903
+      },
+      "gender": {
+        "male": 376,
+        "female": 222
+      }
+    },
+    "drive_test": {
+      "n": 279,
+      "hours": 0.7651111111111112,
+      "speakers": 6,
+      "mean_dur": 9.872401433691756,
+      "median_dur": 7.8,
+      "mean_words": 15.440860215053764,
+      "verified": 162,
+      "n_drive": 279,
+      "seen_text": 3,
+      "accents": {
+        "souss": 167,
+        "atlas": 59,
+        "rif": 53
+      },
+      "accent_hours": {
+        "atlas": 0.2436111111111111,
+        "rif": 0.0763611111111111,
+        "souss": 0.44513888888888886
+      },
+      "gender": {
+        "non renseigné": 162,
+        "male": 117
+      }
+    }
+  },
+  "drive_test_speakers": [
+    "src_6452b090",
+    "src_1771c501",
+    "src_aa0ce127",
+    "src_d0c2d402",
+    "src_e06784dc",
+    "spk_058"
+  ]
+}

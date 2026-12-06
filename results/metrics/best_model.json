@@ -1,0 +1,14 @@
+{
+  "model": "whisper_small",
+  "experiment": "aug",
+  "label": "Whisper Small — Réaffiné + augmentation",
+  "rule": "chrf_n2 le plus élevé sur le test Tutlait",
+  "selection_metric": "chrf_n2",
+  "value": 24.65154979862681,
+  "ranking": [
+    "whisper_small/aug",
+    "whisper_small/p1",
+    "mms/aug",
+    "mms/p1"
+  ]
+}

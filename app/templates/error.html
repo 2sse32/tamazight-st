@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center py-5">
+  <div class="az-yaz display-3 mb-3">ⵣ</div>
+  <h1 class="h4">{{ message }}</h1>
+  <a class="btn btn-az mt-3" href="{{ url_for('pages.index') }}">Retour à l'accueil</a>
+</div>
+{% endblock %}

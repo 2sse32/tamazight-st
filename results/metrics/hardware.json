@@ -1,0 +1,7 @@
+{
+  "cpu": "x86_64",
+  "cpu_count": 2,
+  "ram_gb": 13.6,
+  "gpu": "Tesla T4",
+  "gpu_mem_gb": 15.6
+}

@@ -1,0 +1,55 @@
+\chapter{Configuration}\label{ann:config}
+
+Fichier \code{config.yaml} utilisé pour toutes les expériences.
+
+\begin{lstlisting}[numbers=none]
+seed: 42
+project: tamazight-st      # traduction parole amazighe -> arabe standard (suite du projet tamazight-asr)
+
+data:
+  hf_dataset: Ma-OpenHub/Tutlait-v1
+  drive_dataset_dir: /content/drive/MyDrive/Tutlite_audio_new_v2   # CSV tutlait_new.csv + audio/*.wav
+  sampling_rate: 16000
+  min_duration_s: 1.0        # la fiche Tutlait recommande 1–30 s pour Whisper
+  max_duration_s: 30.0
+  # Clips Drive : répartition par locuteur (aucun locuteur à la fois en entraînement et en test).
+  # spk_058 apparaît dans le test officiel de Tutlait : exclu de l'entraînement (fuite), gardé en test Drive.
+  drive_test_speakers: [src_6452b090, src_1771c501, src_aa0ce127, src_d0c2d402, src_e06784dc, spk_058]
+  drive_oversample: 3        # chaque clip Drive d'entraînement vu 3 fois par époque (augmentation différente)
+
+augmentation:                # appliquée à la volée, entraînement uniquement
+  p: 0.6                     # probabilité d'augmenter un exemple
+  speed: [0.9, 1.1]          # perturbation de vitesse (rééchantillonnage)
+  noise_snr_db: [10, 30]     # bruit additif (blanc ou rose)
+  gain_db: [-6, 6]
+  time_shift_s: 0.3
+
+text:
+  # Cible d'entraînement « T » = N1 + suppression des diacritiques (voir arabic_normalizer.train_target)
+  eval_levels: [0, 1, 2]
+
+# Modèles de départ = meilleurs modèles du premier projet (tamazight-asr)
+init:
+  project_dir: /content/drive/MyDrive/tamazight-asr
+  whisper_small: models/whisper_small/final
+  mms: models/mms/final
+
+models:
+  whisper_small: {family: whisper, hf_id: openai/whisper-small, language: ar, lr: 1.0e-5, batch: 8, grad_accum: 4, max_steps: 4000, gradient_checkpointing: true}
+  mms:           {family: mms, hf_id: facebook/mms-1b-all, lr: 1.0e-3, batch: 2, grad_accum: 16, epochs: 8, train_adapter_only: true}
+
+training:
+  fp16: true
+  warmup_steps: 300
+  eval_steps: 500
+  early_stopping_patience: 3
+  metric_for_best_model: eval_loss
+
+evaluation:
+  batch_size: 16
+  batch_size_ctc: 4          # MMS-1B en fp32 : lots de 16 clips de 30 s -> mémoire GPU saturée (T4)
+  cpu_rtf_samples: 30
+  bootstrap_resamples: 1000
+  # Règle de sélection fixée AVANT les expériences (leçon du projet 1 : le WER favorise les sorties courtes)
+  selection_metric: chrf_n2  # chrF (N2) sur le test Tutlait ; à égalité (IC chevauchants) : WER N2 puis RTF CPU
+\end{lstlisting}

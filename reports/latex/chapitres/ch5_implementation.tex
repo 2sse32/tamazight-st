@@ -1,0 +1,63 @@
+% =====================================================================
+\chapter{Implémentation}\label{chap:impl}
+% =====================================================================
+
+\section{Organisation du code}
+
+Le projet est un paquet Python organisé par responsabilité (tableau~\ref{tab:modules}). Il réutilise les briques validées du projet~1 (chargement audio, normalisation, métriques, fabrique de modèles, interface d'inférence) et ajoute la gestion des nouvelles données, l'augmentation, le protocole d'expériences et l'export vers le rapport.
+
+\begin{table}[H]\centering\small
+\caption{Principaux modules (dépôt \code{tamazight-st}).}
+\label{tab:modules}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Module} & \textbf{Rôle} \\ \midrule
+\code{src/data/tutlait.py} & Chargement Tutlait (HF) et Drive, manifeste, filtres, répartition, statistiques, jeux \code{datasets} homogènes \\
+\code{src/data/prepare.py} & Point d'entrée de la préparation : manifeste, \code{data_stats.json}, figures descriptives \\
+\code{src/preprocessing/augment.py} & Augmentation audio à la volée (vitesse, bruit blanc/rose, gain, décalage) \\
+\code{src/preprocessing/arabic_normalizer.py} & Niveaux N0/N1/N2 et cible d'entraînement T \\
+\code{src/models/factory.py} & Construction de Whisper et de MMS (chargement de l'adaptateur) \\
+\code{src/training/collators.py} & Décodage audio, augmentation, étiquettes (Whisper et CTC) \\
+\code{src/training/run.py} & Une expérience : réaffinage, sauvegarde, évaluation, RTF, JSON de résultats \\
+\code{run_all.py} & File d'expériences avec reprise automatique \\
+\code{src/evaluation/metrics.py} & WER/CER, BLEU/chrF, IC et tests appariés par bootstrap \\
+\code{src/evaluation/compare.py} & Comparaison, ventilations, significativité, choix du meilleur modèle \\
+\code{reports/latex/scripts/export_results.py} & Conversion des résultats en macros et tableaux \LaTeX{} \\
+\code{app/} & Application Flask (chapitre~\ref{chap:app}) \\
+\code{tests/} & Tests unitaires (pytest) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Chargement des données}
+
+Tutlait est chargé avec la bibliothèque \code{datasets}~\cite{lhoest2021datasets}, l'audio restant \emph{non décodé} (octets compressés). Les clips Drive sont représentés de la même manière, par leur chemin de fichier. La fonction \code{build_subset} construit pour chaque ensemble un jeu homogène (audio, cible T, référence brute, variété, locuteur, indicateur « phrase vue », durée), quelle que soit l'origine des clips. Le décodage, la conversion en mono et le rééchantillonnage à 16~kHz ne se font qu'au moment de constituer un lot. La mémoire utilisée reste donc constante, quelle que soit la taille du corpus.
+
+\section{Collateurs et augmentation}
+
+Le collateur reçoit une liste d'exemples, décode l'audio, applique éventuellement l'augmentation, puis produit les tenseurs du modèle :
+\begin{itemize}
+  \item \textbf{Whisper} : spectrogramme log-Mel (80 $\times$ 3\,000 trames) et étiquettes \code{<|ar|><|transcribe|><|notimestamps|>} + jetons de la cible + fin de séquence. Le jeton de début est ajouté par le modèle ;
+  \item \textbf{MMS} : formes d'onde normalisées et complétées à la longueur maximale du lot, masque d'attention, et indices de caractères de la cible (l'espace devient le délimiteur \code{|}).
+\end{itemize}
+Les étiquettes sont complétées par la valeur $-100$, ignorée par la perte. Après une perturbation de vitesse de 0,9, un clip de 30~s dépasserait la fenêtre de Whisper ; il est donc tronqué à 30~s. Le chargeur de validation est remplacé par un chargeur \emph{sans} augmentation, afin que l'arrêt anticipé repose sur l'audio original.
+
+\section{Entraînement}
+
+L'entraînement utilise le \code{Trainer} de \code{transformers}~\cite{wolf2020transformers} sur PyTorch~\cite{paszke2019pytorch}. Comme la bibliothèque évolue rapidement, les arguments d'entraînement sont filtrés selon la version installée (certaines options ont été renommées entre les versions 4 et 5).
+
+\paragraph{Reprise après coupure.} Les sessions Colab peuvent être interrompues. Un checkpoint est donc sauvegardé à chaque évaluation, et une expérience relancée reprend automatiquement depuis le dernier checkpoint. La file \code{run_all.py} saute les expériences déjà terminées et exécute chaque expérience dans un \emph{processus séparé}, afin que la mémoire GPU soit entièrement libérée entre deux expériences. Ce choix fait suite à un incident documenté dans \code{JOURNAL.md} : l'évaluation de MMS, lancée dans le même processus que celle de Whisper, avait saturé la mémoire du GPU. Pour la même raison, MMS est évalué par lots de 4 clips au lieu de 16.
+
+\paragraph{Durée cumulée.} Un rappel (\en{callback}) mesure le temps d'entraînement et l'enregistre dans chaque checkpoint (\code{timing.json}). Lors d'une reprise, la mesure repart de la valeur enregistrée.
+
+\section{Évaluation et export}
+
+L'évaluation transcrit chaque ensemble par lots, mesure le temps GPU (avec synchronisation CUDA), enregistre les prédictions dans \code{results/predictions/}, puis calcule les métriques et leurs intervalles de confiance. Le résultat de chaque expérience est un fichier JSON (\code{results/metrics/<modèle>_<expérience>.json}) contenant les métriques par ensemble, le RTF, la durée d'entraînement, la mémoire GPU maximale, le nombre de paramètres et l'environnement logiciel. Le module \code{compare} relit ces fichiers et les prédictions pour produire les ventilations, les tests de significativité et \code{best_model.json}. Le script d'export génère enfin \code{generated/results_macros.tex} et les tableaux du rapport.
+
+\section{Tests}
+
+Des tests unitaires (pytest) couvrent les briques critiques : chargement et rééchantillonnage audio, normalisation et cible T, vocabulaire CTC, métriques (WER, CER, BLEU, chrF et leurs IC), augmentation (longueur après perturbation de vitesse, SNR effectif du bruit, reproductibilité à graine fixe) et construction du manifeste (filtres, répartition par locuteur, absence de fuite, détection des doublons, phrases vues). Les 42 tests passent sur l'environnement de Colab.
+
+\section{Environnement de calcul}
+
+Toutes les expériences ont été exécutées sur Google Colab avec un GPU \resval{env-gpu} (\resval{env-gpumemgb}~Go), \resval{env-cpucount} cœurs CPU et \resval{env-ramgb}~Go de RAM. Logiciels : Python \resval{env-python}, PyTorch \resval{env-torch}, transformers \resval{env-transformers}, datasets \resval{env-datasets}, jiwer \resval{env-jiwer}. La graine aléatoire globale vaut 42.

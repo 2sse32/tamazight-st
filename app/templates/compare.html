@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Comparer — Tamazight ST{% endblock %}
+{% block content %}
+<h1 class="h3 mb-2">Tableau de bord de comparaison</h1>
+<p class="text-secondary">Le même audio est traduit par chaque modèle disponible ({{ models|length }}).
+  Le WER et le chrF (après normalisation N2) ne sont calculés <strong>que si vous fournissez la traduction de référence</strong> ;
+  sans référence, seul l'accord entre modèles est indiqué, ce qui ne mesure pas l'exactitude.</p>
+<div class="card az-card mb-4"><div class="card-body">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label fw-semibold" for="fileInput">Fichier audio</label>
+      <input class="form-control" type="file" id="fileInput" accept=".wav,.mp3,.ogg,.flac,.webm,.m4a,audio/*">
+    </div>
+    <div class="col-md-5">
+      <label class="form-label fw-semibold" for="reference">Référence (facultative)</label>
+      <input class="form-control" id="reference" dir="rtl" lang="ar" placeholder="النص المرجعي">
+    </div>
+    <div class="col-md-2 d-grid">
+      <button id="goBtn" class="btn btn-az" disabled><span class="spinner-border spinner-border-sm me-2 d-none" id="spin"></span>Comparer</button>
+    </div>
+  </div>
+  <audio id="player" controls class="w-100 mt-3 d-none"></audio>
+  <div id="err" class="alert alert-danger mt-3 d-none" role="alert"></div>
+</div></div>
+<div class="table-responsive">
+  <table class="table align-middle az-table d-none" id="tbl">
+    <thead><tr><th>Modèle</th><th class="text-end">Traduction</th><th>Temps (s)</th><th class="col-metrics">WER</th><th class="col-metrics">chrF</th><th>Accord*</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="small text-secondary d-none" id="note">* Accord = proportion de mots identiques avec la transcription du modèle de référence (première ligne) ; les mots différents sont surlignés.</p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/compare.js') }}"></script>{% endblock %}

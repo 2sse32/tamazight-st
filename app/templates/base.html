@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Tamazight ST — traduction parole amazighe → arabe{% endblock %}</title>
+  <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+<div class="az-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
+<nav class="navbar navbar-expand-md az-nav">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('pages.index') }}">
+      <span class="az-yaz" aria-hidden="true">ⵣ</span>
+      <span><strong>Tamazight ASR</strong><small class="d-none d-sm-inline text-secondary"> — Intelligent Speech Recognition</small></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link {{ 'active' if active=='index' }}" href="{{ url_for('pages.index') }}">Accueil</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if active=='transcribe' }}" href="{{ url_for('pages.transcribe_page') }}">Traduire</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if active=='compare' }}" href="{{ url_for('pages.compare_page') }}">Comparer les modèles</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+{% if demo_mode %}
+<div class="alert alert-warning rounded-0 mb-0 text-center small" role="alert">
+  Mode démonstration technique : les modèles chargés sont de petits modèles <strong>non entraînés</strong>.
+  Les textes produits n'ont aucune valeur linguistique.
+</div>
+{% endif %}
+<main class="container py-4">{% block content %}{% endblock %}</main>
+<footer class="az-footer">
+  <div class="container small d-flex flex-wrap justify-content-between gap-2">
+    <span>Projet universitaire — traduction de la parole amazighe (<span class="tfng">ⵜⴰⵎⴰⵣⵉⵖⵜ</span>) vers l'arabe standard</span>
+    <span>Périphérique : <strong>{{ device|upper }}</strong></span>
+  </div>
+</footer>
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

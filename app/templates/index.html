@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="az-hero p-4 p-md-5 mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <h1 class="display-6 fw-semibold mb-3">Traduction de la parole amazighe vers l'arabe</h1>
+      <p class="lead text-secondary mb-4">Téléversez un enregistrement ou parlez directement dans votre micro : le système produit le texte
+        en alphabet arabe, affiché de droite à gauche.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('pages.transcribe_page') }}" class="btn btn-az btn-lg">Traduire un enregistrement</a>
+        <a href="{{ url_for('pages.compare_page') }}" class="btn btn-outline-secondary btn-lg">Comparer les modèles</a>
+      </div>
+    </div>
+    <div class="col-lg-5 text-center">
+      <div class="az-sample" dir="rtl" lang="ar">تاشلحيت</div>
+      <div class="tfng fs-3 text-secondary mt-2">ⵜⴰⵛⵍⵃⵉⵜ</div>
+    </div>
+  </div>
+</section>
+<div class="row g-3">
+  <div class="col-md-4"><div class="card h-100 az-card"><div class="card-body">
+    <h2 class="h5">1. Audio</h2><p class="text-secondary mb-0">Fichier WAV, MP3, OGG, FLAC ou enregistrement du navigateur.
+      L'audio est converti en mono 16 kHz avant analyse.</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100 az-card"><div class="card-body">
+    <h2 class="h5">2. Modèle</h2><p class="text-secondary mb-0">Choix entre les modèles entraînés disponibles
+      ({{ models|length }}). Par défaut : <strong>{{ (models|selectattr('default')|first or {}).get('label', 'aucun') }}</strong>.</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100 az-card"><div class="card-body">
+    <h2 class="h5">3. Texte</h2><p class="text-secondary mb-0">Texte en alphabet arabe, temps d'inférence, copie et
+      téléchargement au format TXT.</p></div></div></div>
+</div>
+{% endblock %}
